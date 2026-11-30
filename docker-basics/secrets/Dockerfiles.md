@@ -278,8 +278,10 @@ RUN --mount=type=secret,id=api_token \
 Le secret est disponible uniquement pendant l'exécution de cette instruction `RUN`. Il n'est pas ajouté automatiquement à l'image finale, à ses variables d'environnement ou à son historique.
 
 > [!IMPORTANT]
-> **Conclusion :** contrairement à `ARG`, `ENV` ou à une copie suivie d'une suppression, les secrets BuildKit permettent de transmettre des données sensibles au processus de build sans les incorporer dans les couches de l'image. Le secret doit toutefois être utilisé avec précaution : une commande qui l'écrit explicitement dans un fichier, dans les logs ou dans une variable persistante pourrait toujours provoquer une fuite.
+> **Conclusion :** Contrairement à `ARG`, `ENV` ou à une copie suivie d'une suppression, les secrets BuildKit permettent de transmettre des données sensibles au processus de build sans les incorporer dans les couches de l'image. Le secret doit toutefois être utilisé avec précaution : une commande qui l'écrit explicitement dans un fichier, dans les logs ou dans une variable persistante pourrait toujours provoquer une fuite.
 > 
-> BuildKit sert donc à monter temporairement, lors d'une commande durant le build, un fichier temporaire dans lequel se trouverait des données sensibles. Ce fichier disparaîtrait avec le processus qui aura servi à la commande en question et le montage est retiré pour la suite.
+> En d'autres termes, **BuildKit** sert donc à monter temporairement, lors d'une commande durant le build, un fichier temporaire dans lequel se trouverait des données sensibles. Ce fichier disparaîtrait avec le processus qui aura servi à la commande en question et le montage est retiré pour la suite.
+> 
 > → On expose un secret pendant le build uniquement pendant la durée d'une commande.
+> 
 > ⚠️ Attention à ne pas faire AFFICHER ou ENREGISTRER ces valeurs pendant le build, sinon elles seront à novueau accessible vial les logs, inspect, ou le cache

@@ -1,0 +1,41 @@
+name: registry-iac
+services:
+    registry_backend:
+        container_name: registry
+        image: registry:3
+        ports:
+            - 5001:5000
+        restart: always
+        networks:
+            - registry_net
+        volumes:
+            - ./registry/data:/var/lib/registry
+            - ./registry/config/config.yml:/etc/docker/registry/config.yml
+        secrets:
+            - registry_htpasswd
+    registry_webui:
+        depends_on:
+            - registry_backend
+        container_name: webui
+        image: joxit/docker-registry-ui:latest
+        ports:
+            - 8090:80
+        restart: always
+        environment:
+            - NGINX_PROXY_PASS_URL=http://registry:5000
+            - NGINX_RESOLVER=127.0.0.11
+            - PULL_URL=localhost:5001
+            - SINGLE_REGISTRY=true
+            - REGISTRY_SECURED=true
+            - REGISTRY_TITLE=POZOS Registry
+            - DELETE_IMAGES=true
+            - SHOW_CONTENT_DIGEST=true
+        networks:
+            - registry_net
+networks:
+    registry_net:
+        name: registry_net
+        driver: bridge
+secrets:
+    registry_htpasswd:
+        file: ./registry/.htpasswd

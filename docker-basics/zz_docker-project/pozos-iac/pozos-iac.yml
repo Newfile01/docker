@@ -1,0 +1,33 @@
+name: pozos-iac
+services:
+  api_pozos:
+    build: ./api
+    image: localhost:5001/api:v1
+    container_name: student_api
+    networks:
+      - pozos_network
+    ports: 
+      - "5000:5000"
+    volumes:
+      - ./api/student_age.json:/data/student_age.json
+  
+  webapp_pozos:
+    build: ./web
+    image: localhost:5001/webapp:v1
+    depends_on: 
+      - api_pozos
+    container_name: student_webapp
+    networks:
+      - pozos_network
+    ports: 
+      - "8080:80"
+    secrets:
+      - api_ids
+
+networks:
+    pozos_network:
+      name: pozos_network
+      driver: bridge
+secrets:
+    api_ids:
+      file: .env

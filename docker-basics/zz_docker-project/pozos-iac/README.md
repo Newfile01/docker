@@ -149,11 +149,11 @@ docker compose -f pozos-iac.yml down
 ---
 
 # Modifications fonctionnelles apportées
-→ Version image API : 9.11-slim → python:3.12.16-slim (la plus récente actuellement)
-    *_Note_ : image basée sur Debian
-→ Suivi des recommandations pour LABELs OCI (Open Container Initiative)
-→ Création IaC registry à partir de Compozerise + ajout gestion des secrets
-    *_Note_ : Proxy à rajouter si l'on souhaite utiliser HTTPS pour une exploitation hébergée sur serveur, BasicAuth ne fait que encoder en Base64 le mdp (réversible)
+→ Version image API : 9.11-slim → python:3.12.16-slim (la plus récente actuellement)  
+    ***_Note_** : image basée sur Debian  
+→ Suivi des recommandations pour LABELs OCI (Open Container Initiative)  
+→ Création IaC registry à partir de Compozerise + ajout gestion des secrets  
+    ***_Note_** : Proxy à rajouter si l'on souhaite utiliser HTTPS pour une exploitation hébergée sur serveur, BasicAuth ne fait que encoder en Base64 le mdp (réversible)  
 ```bash
 sudo apt install -y apache2-utils
 htpasswd -Bbn monuser 'monpassword' > '.htpasswd'

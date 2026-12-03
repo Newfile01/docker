@@ -149,7 +149,7 @@ docker compose -f pozos-iac.yml down
 ---
 
 # Modifications fonctionnelles apportées
-→ Version image API : 9.11-slim → python:3.12.16-slim (la plus récente actuellement)  
+→ Version image API : `9.11-slim` → `python:3.12.16-slim` (la plus récente actuellement)  
     ***_Note_** : image basée sur Debian  
 → Suivi des recommandations pour LABELs OCI (Open Container Initiative)  
 → Création IaC registry à partir de Compozerise + ajout gestion des secrets  
@@ -161,8 +161,27 @@ sed -i 's/\$2y\$/\$2a\$/' '.htpasswd'
 chmod 600 '.htpasswd'
 ```
 
+# Elements notables de fonctionnement de ce PoC
+
+> `📂web/` :  
+> - `Dockerfile` prévu pour l'usage avec le docker-compose `pozos-iac.yaml` tandis que `Dockerfile.manuel` prévu pour un usage standalone, à lancer manuellement avec le `Dockerfile` de `📂api/` → Met en évidence l'utilisation des `ARG` et `ENV` dans un conteneur unique (et les failles engendrées)
+> - `dockerfile.php` = version de `index.php` initiale, améliorée pour avoir un PoC final plus propre
+  
+> `📂api/` :
+> - `Dockerfile` multistage construit dans le but d'optimiser la taille de l'image finale (266MB seulement, ce qui limite nécessairement la surface d'attaque). À relever notamment, le passage par un environnement virtuel et la récupération de ses binaires associés dans le stage final. Ceci permettant de s'affranchir des éléments inutiles. La variable `$PATH` est modifiée afin d'ajouter la visibilité des binaires du `venv` dans le conteneur, pour l'exploitation de l'API.
+  
+> `📂registry/` :  
+> - `registry-iac.yml` créé à partir des commandes unitaires de création de conteneur (partie `docker regiistry` + partie `joxit/docker-registry-webui`) et du site [ composerize](https://www.composerize.com/). Le tout réajusté sur les bons networks, volumes et variables d'environnements.
+> - `.htpasswd` + `📂config/config.yml` pour l'intégration de la gestion des secrets (fichiers versionnés ici uniquement pour l'exemple, à ne pas reproduire en production)
+> - Montage de 2 bind volumes pour pouvoir gérer les fichiers config et data en local en cas d'arrêt/redémarrage du conteneur ou simplement d'exportation.
+  
+> `📂pozos-iac/` :
+> - `.env` ajouté pour la partie gestion de la connexion à l'API (uniquement pour le PoC, non versionné dans d'autres cas). Idem, passage par l'emploi de `secrets`plutôt que de `ENV` ou `ARG` ou encore d'intégration directe dans le docker-compose.
+
 ---
 
 # Améliorations possibles
-
 - Ajouter des stages de tests dans les Dockerfiles
+- Sécurisation des HEADER HTTP (POST uniquement), et/ou usage HTTPS
+- Volumes registry externalisés
+- Vault à utiliser pour les secrets
